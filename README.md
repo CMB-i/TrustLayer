@@ -1,6 +1,6 @@
-# 🛡️ TrustLayer
+#  TrustLayer
 
-> AI responses with calibrated trust signals — so you know when to act and when to verify.
+> AI responses with calibrated trust signals, so you know when to act and when to verify.
 
 ---
 
