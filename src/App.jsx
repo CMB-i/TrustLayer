@@ -1,39 +1,25 @@
-import { useState, useCallback } from 'react';
-import { ChatWindow } from './components/ChatWindow';
-import { QueryInput } from './components/QueryInput';
-import { DemoChips } from './components/DemoChips';
+import { useState } from 'react';
+import { PastePanel } from './components/PastePanel';
+import { AnalysisPanel } from './components/AnalysisPanel';
 import { getConfidence } from './engine/confidence';
-import { DEMO_RESPONSES, FALLBACK_RESPONSE } from './data/responses';
 
-let messageIdCounter = 0;
-function nextId() { return ++messageIdCounter; }
+function splitSentences(text) {
+  return (text.match(/[^.!?]+[.!?]*/g) || [])
+    .map(s => s.trim())
+    .filter(s => s.length > 0);
+}
 
 export default function App() {
-  const [messages, setMessages] = useState([]);
-  const [isTyping, setIsTyping] = useState(false);
+  const [input, setInput] = useState('');
+  const [sentences, setSentences] = useState([]);
+  const [overallConfidence, setOverallConfidence] = useState(null);
 
-  const handleSend = useCallback((query) => {
-    if (!query.trim() || isTyping) return;
-
-    const userMessage = { id: nextId(), role: 'user', text: query };
-    setMessages(prev => [...prev, userMessage]);
-    setIsTyping(true);
-
-    setTimeout(() => {
-      const responseData = DEMO_RESPONSES[query] || FALLBACK_RESPONSE;
-      const confidence = getConfidence(responseData.text);
-
-      const aiMessage = {
-        id: nextId(),
-        role: 'ai',
-        text: responseData.text,
-        confidence,
-      };
-
-      setMessages(prev => [...prev, aiMessage]);
-      setIsTyping(false);
-    }, 900);
-  }, [isTyping]);
+  function handleAnalyse() {
+    if (!input.trim()) return;
+    const chunks = splitSentences(input);
+    setSentences(chunks.map(text => ({ text, confidence: getConfidence(text) })));
+    setOverallConfidence(getConfidence(input));
+  }
 
   return (
     <div className="flex flex-col h-screen bg-[#F8F7F4]">
@@ -46,10 +32,9 @@ export default function App() {
         </div>
       </header>
 
-      <div className="flex-1 overflow-hidden flex flex-col max-w-2xl w-full mx-auto">
-        <ChatWindow messages={messages} isTyping={isTyping} />
-        <DemoChips onSelect={handleSend} disabled={isTyping} />
-        <QueryInput onSend={handleSend} disabled={isTyping} />
+      <div className="flex-1 overflow-hidden grid grid-cols-2 max-w-5xl w-full mx-auto">
+        <PastePanel value={input} onChange={setInput} onAnalyse={handleAnalyse} />
+        <AnalysisPanel sentences={sentences} overallConfidence={overallConfidence} />
       </div>
 
     </div>
