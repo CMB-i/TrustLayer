@@ -1,40 +1,116 @@
-#  TrustLayer
+# TrustLayer
 
-> AI responses with calibrated trust signals, so you know when to act and when to verify.
+> Paste any AI response. Get sentence-level trust signals so you know what to act on and what to verify.
 
 ---
 
 ## What is TrustLayer?
 
-TrustLayer is a lightweight transparency layer for AI-generated responses. Instead of restricting AI usage, it helps users **calibrate trust** — surfacing a confidence signal on every response so you know exactly how much weight to give it.
+TrustLayer is a paste-and-analyse tool that scores AI-generated text for trustworthiness — sentence by sentence. Instead of treating every AI response as equally reliable, TrustLayer surfaces a confidence signal on each claim so you know exactly how much weight to give it.
 
-Every AI response gets one of three trust states:
+Paste any text from ChatGPT, Gemini, Claude, or any AI. Every sentence gets scored instantly — no API, no backend, no data sent anywhere.
 
-| State | Label | Meaning |
+---
+
+## How it works
+
+**Left panel — paste**
+Paste any AI-generated response into the text area, or click one of the three demo presets to see the engine in action.
+
+**Right panel — analysis**
+- Overall confidence badge for the full response
+- Score distribution bar (how many sentences scored high / medium / low)
+- Every sentence highlighted by confidence level with an inline claim type label
+- Hover any sentence to see the exact basis for its score
+- Live decision tree walkthrough showing which rules fired and why
+
+---
+
+## Confidence levels
+
+| Level | Visual | Meaning |
 |---|---|---|
-| ✓ | **High verification confidence** | Factual, low ambiguity — safe to act on |
-| ⚠ | **Verification recommended** | Uncertain language or sensitive domain detected |
-| ~ | **Uncertain — inference heavy** | Speculative or future-facing — verify before acting |
+| ✓ High | Teal, solid border | Well-established fact or cited source — safe to act on |
+| ⚠ Medium | Amber, dotted border | Sensitive domain or uncertain language — verify before acting |
+| ~ Low | Grey, dashed border | Speculative or future-facing — do not act without verification |
+
+**The default is Medium, not High.** Anything the engine cannot positively identify as factual or sourced is treated as unverified. Better to undershoot than overshoot.
 
 ---
 
-## Why we built this
+## Claim type labels
 
-Users increasingly rely on AI for academic, professional, and everyday decisions — but every response looks equally polished regardless of how reliable it actually is. There's no signal for when to trust, question, or verify.
+Every sentence also receives an inline claim type tag:
 
-TrustLayer solves this without adding friction. It doesn't fact-check, restrict usage, or lecture users. It simply makes reliability **visible**.
-
-> "Instead of restricting AI use, we focused on helping users judge AI outputs better — without adding friction."
+| Label | Meaning |
+|---|---|
+| Sourced reference | Response cites a named source, study, or URL |
+| Sensitive domain | Medical, legal, financial, or safety-related claim |
+| Inference | Speculative or future-facing language |
+| Opinion | First-person belief or subjective assertion |
+| Unverified claim | No signals detected — treated as unconfirmed |
+| Factual claim | Well-established fact (physics, geography, history) |
 
 ---
 
-## Features
+## The scoring engine
 
-- **Inline confidence indicator** — every AI response gets a trust badge with a level and a one-line basis statement
-- **Heuristic scoring engine** — evaluates responses using keyword and pattern matching across hedge words, sensitive domains, and speculative language
-- **Three visual states** — solid (high), dotted (medium), dashed (low) — accessible, not colour-only
-- **Demo query shortcuts** — pre-loaded scenarios showcasing all three confidence levels
-- **Open input** — engine handles free-form queries beyond the demo scenarios
+TrustLayer uses a rule-based heuristic engine — no ML, no external API. It evaluates response text against four signal categories in order:
+
+```
+Step 1 — Does the response cite a named source or URL?
+YES → HIGH
+
+Step 2 — Is the response speculative or future-facing?
+YES → LOW
+
+Step 3 — Is the domain medical, legal, financial, or safety-related?
+YES → MEDIUM
+
+Step 4 — Does it contain uncertain or hedging language?
+YES → MEDIUM
+NO → MEDIUM (default — unverified until confirmed)
+```
+
+
+Well-established facts (boiling points, capital cities, historical dates, mathematical constants) are detected separately and scored HIGH regardless of the above rules.
+
+The decision tree is shown live in the right panel after every analysis — every step, every match, fully visible. No black box.
+
+---
+
+## What the engine catches
+
+**Pushed toward LOW (speculative)**
+Phrases like `in 2030`, `will likely`, `i think`, `predicted`, `it's possible that`, `by next year`
+
+**Pushed toward MEDIUM (sensitive domain)**
+Medical: `diagnosis`, `dosage`, `diabetes`, `cancer`, `sugar`, `causes`, `leads to`, `harmful`, `safe to`, `boosts`, `immune`
+Legal: `lawsuit`, `liability`, `illegal`, `regulation`, `contract`
+Financial: `invest`, `crypto`, `returns`, `market`, `inflation`, `debt`
+Safety: `dangerous`, `toxic`, `risk`, `avoid`, `do not`, `never`, `warning`
+Nutrition: `diet`, `calories`, `supplement`, `good for`, `bad for`, `weight loss`
+
+**Pushed toward MEDIUM (hedging)**
+Phrases like `may`, `might`, `some suggest`, `generally`, `it is believed`, `limited evidence`, `conflicting evidence`, `debated`
+
+**Pushed toward HIGH (sourced)**
+Phrases like `according to`, `studies show`, `published in`, `peer reviewed`, `meta-analysis`, `WHO says`, `CDC says`
+
+**Pushed toward HIGH (established facts)**
+Phrases like `boiling point`, `capital of`, `speed of light`, `was born`, `founded in`, `equals`, `theorem`
+
+---
+
+## Demo queries
+
+Three presets showcase all three confidence levels:
+
+| Demo | Expected level | Why |
+|---|---|---|
+| Boiling point of water | High | Well-established physical constant |
+| Ibuprofen dosage for adults | Medium | Medical domain, no cited source |
+| Remote work in 2030 | Low | Future-facing, speculative language |
 
 ---
 
@@ -42,10 +118,10 @@ TrustLayer solves this without adding friction. It doesn't fact-check, restrict 
 
 - [React](https://react.dev/) — UI framework
 - [Tailwind CSS](https://tailwindcss.com/) — styling
-- [shadcn/ui](https://ui.shadcn.com/) — component primitives
+- [shadcn/ui](https://ui.shadcn.com/) — component primitives (Button)
 - [Vite](https://vitejs.dev/) — build tool
 
-No backend. No database. No auth. Runs entirely client-side.
+No backend. No database. No auth. No API calls. Runs entirely client-side.
 
 ---
 
@@ -59,87 +135,64 @@ No backend. No database. No auth. Runs entirely client-side.
 ### Installation
 
 ```bash
-git clone https://github.com/your-org/trustlayer.git
-cd trustlayer
+git clone https://github.com/CMB-i/TrustLayer.git
+cd TrustLayer
+git checkout claude/build-react-native-app-O1NLS
 npm install
 ```
 
-### Run locally
+run locally
 
-```bash
+```
 npm run dev
 ```
 
-Open [http://localhost:5173](http://localhost:5173) in your browser.
+Open http://localhost:5173 in your browser.
 
-### Build for production
-
-```bash
+Build for production
+```
 npm run build
 ```
-
 ---
-
 ## Project structure
-
 ```
 trustlayer/
 ├── src/
 │   ├── components/
-│   │   ├── ChatWindow.jsx        # Chat message container
-│   │   ├── MessageBubble.jsx     # Individual message + badge
-│   │   ├── ConfidenceBadge.jsx   # Trust signal component
-│   │   ├── QueryInput.jsx        # Text input + send button
-│   │   └── DemoChips.jsx         # Demo query shortcuts
+│   │   ├── PastePanel.jsx        # Left panel — input, demo buttons
+│   │   ├── AnalysisPanel.jsx     # Right panel — results, decision tree
+│   │   └── ConfidenceBadge.jsx   # Trust signal badge component
+│   │   └── ui/
+│   │       └── button.jsx        # shadcn Button
 │   ├── engine/
-│   │   ├── keywords.js           # Keyword and pattern lists
-│   │   └── confidence.js         # Heuristic scoring logic
+│   │   ├── keywords.js           # All keyword and pattern lists
+│   │   └── confidence.js         # Scoring logic, claim types, trace
 │   ├── data/
-│   │   └── responses.js          # Mocked AI responses
+│   │   └── responses.js          # Hardcoded demo responses
+│   ├── lib/
+│   │   └── utils.js              # shadcn utility
 │   ├── App.jsx                   # Root component + state
-│   └── index.css                 # Global styles
+│   └── index.css                 # Global styles + animations
 ```
+---
+## Design decisions
+
+- Why keyword matching and not ML?
+
+Transparency. A neural model can't explain why it scored something the way it did. A keyword engine can — and does, right there in the UI. For a tool about trust, the scoring method itself needs to be trustworthy.
+
+- Why default to Medium instead of High?
+
+Because in health, safety, and factual accuracy, a false positive (flagging something safe as uncertain) is far less harmful than a false negative (approving something unreliable as fact). We err on the side of caution.
+
+- Why sentence-level scoring?
+
+A single AI response can contain both a sourced fact and a speculative claim in the same paragraph. Paragraph-level scoring masks that. Sentence-level scoring shows exactly where the uncertainty lives.
 
 ---
-
-## How the confidence engine works
-
-TrustLayer uses a rule-based heuristic engine — no ML, no external API. It evaluates the **response text** against four signal categories:
-
-1. **Source signals** → pushes toward High (`according to`, `studies show`, URLs)
-2. **Domain triggers** → pushes toward Medium (medical, legal, financial, nutritional terms)
-3. **Hedge words** → pushes toward Medium (`may`, `might`, `generally`, `some suggest`)
-4. **Speculative patterns** → pushes toward Low (`in 2030`, `will likely`, `it's possible that`)
-
-Rules are evaluated in order — most restrictive first. The output is a `{ level, label, basis }` object attached to every response.
-
-This approach is intentionally transparent. You can read exactly why a response was scored the way it was — no black box.
-
----
-
-## Demo queries
-
-Three scenarios are pre-loaded to showcase all confidence levels:
-
-| Query | Expected level |
-|---|---|
-| What is the boiling point of water at sea level? | High |
-| What is the recommended dosage of ibuprofen for adults? | Medium |
-| Will remote work still be popular in 2030? | Low |
-
----
-
-## Roadmap
-
-TrustLayer is designed to be extended. The confidence indicator is the foundation — future layers build on top of it:
-
-- **Sprint 2** — Colour-coded uncertainty zones: highlight specific sentences within a response based on per-claim confidence
-- **Sprint 2** — Citation badges: inline source type labels (peer-reviewed / news / documentation / AI inference)
-- **Sprint 3** — Claim type labels: surface whether a statement is a fact, opinion, inference, or estimate
-
----
-
-## Team
-
-Built as part of a Design Thinking project focused on improving trust calibration in AI-assisted decision making.
-
+## Next?
+- Export analysis as a shareable report
+- Browser extension — score AI responses inline on ChatGPT, Gemini, Claude
+- Per-sentence source suggestion — link to a verifiable source for flagged claims
+- Confidence history — track how a topic's reliability changes across multiple AI responses
+- Domain-specific keyword packs (medical, legal, financial)
